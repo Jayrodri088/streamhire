@@ -154,9 +154,7 @@ export interface FiberAdapter {
 		feeShannons: bigint;
 		error?: string;
 	}>;
-	getPayment(
-		paymentHash: string,
-	): Promise<{
+	getPayment(paymentHash: string): Promise<{
 		status: FiberPaymentStatus;
 		feeShannons: bigint;
 		error?: string;

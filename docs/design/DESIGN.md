@@ -55,7 +55,7 @@ Dominant: warm paper and ink, both on a warm hue (65–85). Sharp accent: cobalt
 | --scrim        | oklch(0.210 0.015 65 / 0.32) | Backdrop behind the mobile receipt sheet                                         | Decorative                                                   |
 
 - **Selection:** `::selection { background: var(--accent-tint); color: var(--text); }`
-- **Meta:** `theme-color` uses the sRGB approximation of --bg, `#F4F1E9`. Convert the exact value once and record it here.
+- **Meta:** `theme-color` uses the sRGB conversion of --bg, `#F6F3EC` (converted 2026-12-07 in `scripts/build_brand.py`).
 
 **Dark mode:** Not in scope for v1. StreamHire ships one light paper look on purpose, partly to stay clear of the earlier dark CKB projects. Set `color-scheme: light`. Never auto-invert. If dark mode is added later, design it as its own token set and record it in the change log.
 
@@ -358,7 +358,7 @@ Error mapping (log the raw error with a reference ID; show only the mapped messa
   - Empty states say when something will appear: "No minutes settled yet. The first one lands at 1:00."
   - Landing copy:
     - h1: "Paid calls, settled every minute."
-    - Subhead: "Set a rate and a cap. Each minute is paid as it ends, so if the call drops, nobody is out more than one minute."
+    - Subhead: "Set a rate and a cap. Each minute is paid before it starts, so if the call drops, nobody is out more than one minute."
     - Steps: "1 Set a per-minute rate and a cap." "2 Send the invite link to the expert you're calling." "3 Start the call. Each minute settles on its own; stop whenever you like."
 
 ## 8. Never
