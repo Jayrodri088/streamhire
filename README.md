@@ -4,6 +4,19 @@ A client pays a freelancer by the minute on a live call. Each minute is a Fiber 
 
 This is a new project for the Fiber Product Hackathon, 4–18 December 2026. It runs on CKB testnet. Nothing here was carried over from an older repository.
 
+## Commands
+
+```powershell
+npm install
+npm run dev
+npm test
+npm run lint
+npm run typecheck
+npm run smoke
+```
+
+`npm run dev` starts the API on `127.0.0.1:8787` and the web app. `npm run smoke` needs both Fiber nodes and `npm run dev:server` already running. It pays one testnet minute and then stops the session.
+
 ## What is real
 
 Not built yet. See `STATUS.md`. The intended real path is channel funding, a per-minute keysend, pause and stop, a spend cap, and a live ticker. Fiat cash-out, tax, KYC, and disputes will be labeled as mocked.

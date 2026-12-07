@@ -185,9 +185,21 @@ function paymentResult(
 	};
 }
 
-function fundingTxHash(outpoint: { tx_hash: string } | null): string | null {
-	if (!outpoint) {
-		return null;
+function fundingTxHash(outpoint: unknown): string | null {
+	if (typeof outpoint === "string") {
+		const hex = outpoint.startsWith("0x") ? outpoint.slice(2) : outpoint;
+		if (hex.length < 64) {
+			return null;
+		}
+		return `0x${hex.slice(0, 64)}`;
 	}
-	return outpoint.tx_hash;
+	if (
+		outpoint &&
+		typeof outpoint === "object" &&
+		"tx_hash" in outpoint &&
+		typeof outpoint.tx_hash === "string"
+	) {
+		return outpoint.tx_hash;
+	}
+	return null;
 }
