@@ -2,7 +2,7 @@
 
 A client pays a freelancer by the minute on a live call. Each minute is a Fiber payment that has already settled. Stopping the timer stops the next payment. The most either side can lose on a dropped call is one minute.
 
-This is a new project for the Fiber Product Hackathon, 4–18 December 2026. It runs on CKB testnet. Nothing here was carried over from an older repository.
+This is a new project for the Fiber Product Hackathon, 4 to 18 December 2026. It runs on CKB testnet. Nothing here was carried over from an older repository.
 
 ## Commands
 
@@ -19,11 +19,23 @@ npm run smoke
 
 ## What is real
 
-Not built yet. See `STATUS.md`. The intended real path is channel funding, a per-minute keysend, pause and stop, a spend cap, and a live ticker. Fiat cash-out, tax, KYC, and disputes will be labeled as mocked.
+Status comes from `STATUS.md`. That file has the command and the output for each Working row. The shape of the system is in [docs/architecture.md](docs/architecture.md).
+
+| Feature | Status |
+| --- | --- |
+| New repository, not copied from an older project | Working |
+| Testnet nodes, fnn 0.9.1, and one ready channel | Working |
+| One keysend from `npm run pay:once` | Working |
+| Per-minute keysend, pause, and stop, from `npm run smoke` | Working |
+| Both people must have the page open before Start | Working |
+| The session ends at the minute limit | Working |
+| Setup, room, and live call in the browser | Partial |
+| Build plan through the live-call check | Partial |
+| Cash-out, tax, ID checks, and disputes | Mocked |
 
 ## Why a payment channel
 
-Card and marketplace fees make a short call expensive, and someone has to pay or work first. A channel lets a small payment settle each minute without a new on-chain transaction, and without a platform holding the whole fee.
+Card fees make a short call expensive. Someone has to pay or work first. A channel lets one small payment settle each minute without a new on-chain transaction. In this demo the operator holds both ends of the channel.
 
 ## Run the nodes
 
@@ -60,6 +72,7 @@ Checked on 2026-12-05: both nodes were ready on fnn 0.9.1, and one channel reach
 
 ## Docs
 
-- `docs/brief.md` — locked product decisions
-- `docs/design/DESIGN.md` — visual rules, written before UI
-- `docs/plans/` — build order
+- [docs/brief.md](docs/brief.md) has the locked product decisions.
+- [docs/architecture.md](docs/architecture.md) has the payment path and the limits.
+- [docs/design/DESIGN.md](docs/design/DESIGN.md) has the visual rules.
+- [docs/plans/](docs/plans/) has the build order.

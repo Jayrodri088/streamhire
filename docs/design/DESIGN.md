@@ -9,7 +9,7 @@ Prototype B (warm consumer app) is the direction. Where this section disagrees w
 - **Language:** a warm consumer app. Schibsted Grotesk for every word on screen, including headlines, the big amount, and the wordmark. The mark is two drawn bars, not a letter. See `docs/design/BRAND.md`.
 - **Colour:** cream page `#FBF5EC`, white cards `#FFFFFF`, sand `#F3E7D6`, ink `#241A14`, muted `#6A5A4C`. Tomato `#C8402A` (hover `#A9331F`) is the primary button, the line under the amount, and the live dot. Teal `#1D6B5F` on `#DFF0EA` is only for a paid tick. The demo banner is `#FFE3A3`.
 - **Shape:** cards 20px, fields 12px, buttons fully rounded. One soft shadow on cards: `0 14px 34px -16px rgba(84, 48, 20, 0.3)`.
-- **Copy:** plain words for someone who has never heard of CKB. Do not show testnet, KYC, fiat, mocked, settled, cap, channel, node, keysend, shannon, or Lightning. Say "demo", "test CKB", "price per minute", "minute limit", "paid", and "your expert".
+- **Copy:** plain words for someone who has never heard of CKB. Do not show testnet, KYC, fiat, mocked, settled, cap, channel, node, keysend, shannon, or Lightning. Do not call the product a demo, and do not list features that are not built. Say "price per minute", "minute limit", "paid", and "your expert".
 - **First screen:** the headline, the setup form, and a sample live-call card. The sample is labeled as sample data.
 - **Buttons:** one tomato primary button per view. It looks ready on arrival. Empty fields are checked when the person submits or leaves a field, not by greying the button out.
 
@@ -403,3 +403,4 @@ Error mapping (log the raw error with a reference ID; show only the mapped messa
 | 2026-12-04 | Timing sentences that say a minute is paid as it ends are superseded by the build plan. The keysend is sent at the start of the minute, and that minute of the call does not run until the payment has settled. Tokens, layout, and the ban on a Stop confirmation dialog are unchanged. Rewrite those sentences before the live screen is built. | The state machine prepays, so the screen must not promise end-of-minute billing   |
 | 2026-12-07 | Prototype B adopted in section 0. Warm consumer app, tomato primary button, rounded cards, Schibsted Grotesk for all UI type, plain copy. The editorial paper-and-serif rules in sections 2 to 8 lose where they conflict. | The built screens read as a developer demo. A side-by-side prototype was chosen. |
 | 2026-12-07 | The mark is two bars, not an S. See `BRAND.md`. | An S does not say what the product does. |
+| 2026-12-08 | Section 0 no longer asks the product to call itself a demo or to list unbuilt features. | The hackathon asks the submission to say what is real. It does not ask the product screens to. |

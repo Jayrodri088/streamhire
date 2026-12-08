@@ -140,7 +140,7 @@ export function Setup() {
 						suffix="CKB"
 						inputMode="decimal"
 						error={visible("rate")}
-						helper="CKB is the money this demo pays in. Test CKB is free."
+						helper="The price is in CKB."
 						onBlur={() => {
 							setTouched((current) => ({ ...current, rate: true }));
 							const amount = readRate(rate);

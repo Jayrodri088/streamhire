@@ -1,6 +1,5 @@
 import { useEffect, useState } from "react";
 import { useSessionStream } from "./api.ts";
-import { NotInThisDemo, TestnetBanner } from "./components/Notices.tsx";
 import { Live } from "./screens/Live.tsx";
 import { Room } from "./screens/Room.tsx";
 import { Setup } from "./screens/Setup.tsx";
@@ -31,19 +30,13 @@ export function App() {
 
 	return (
 		<>
-			<TestnetBanner />
 			<header className="masthead">
 				<a className="wordmark" href="/">
 					<img src="/brand/mark-color.svg" alt="" width="32" height="32" />
 					StreamHire
 				</a>
-				<span className="testnet-tag">Demo</span>
 			</header>
 			{content}
-			<NotInThisDemo />
-			<p className="site-footer">
-				A hackathon demo. Free test CKB only. No real money moves.
-			</p>
 		</>
 	);
 }
