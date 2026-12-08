@@ -1,0 +1,8 @@
+---
+description: Working standard for design, copy, proof, and code in this repo
+alwaysApply: true
+---
+
+# Working standard
+
+Read and follow the matching local skill before a non-trivial change. Design and UI get a real browser check. Copy is plain: one idea per sentence, one name per thing, no AI vocabulary and no em dashes. A claim that something works needs a command, a test, or a screenshot. Code stays direct: no extra comments, no casts added only to silence types. Taste choices that an experiment can settle get a throwaway prototype, then the user chooses. Never add Cursor as a git co-author. Never commit secrets.

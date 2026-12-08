@@ -1,43 +1,47 @@
 # StreamHire brand
 
-The mark is a Source Serif 4 "S" in ink with a short cobalt rule under it, like a countersigned receipt line. It comes from the product's one idea: a minute counts only once it has settled. The rule is the same cobalt settle rule the live screen draws under the tally.
+The mark is two bars. The upper bar is the call, in ink. The lower bar is the minute just paid, one step ahead, in tomato. That tomato is the same colour as the line the live screen draws under the amount. The wordmark is Schibsted Grotesk, outlined, the same face as the headlines. Rebuild with `python scripts/build_brand.py`.
 
-Routes considered:
+Routes considered on 2026-12-07, after the S monogram was rejected:
 
-- A wordmark only. Clear, but nothing small for a favicon.
-- An "S" with a settle rule. Chosen: it reads at 16 px and repeats the live screen's signature.
-- An abstract tick or receipt edge. Rejected: it drifts toward generic payment icons.
+- An S with a rule under it. Rejected. It is a letter, and it does not say what the product does.
+- Two posts on a bar. Rejected. At small size it reads as a gate, a magnet, or the letter pi.
+- A folded corner. Rejected. It reads as a pipe or the letter L.
+- Three stepped bars. Rejected. It reads as a list.
+- Two bars, the lower one stepped forward. Chosen. It is the stream of minutes, and it still reads at 16 px.
 
 ## Files
 
-All letters are outlined to paths. No SVG here loads a font. Rebuild with `python scripts/build_brand.py` (needs fontTools, brotli and Pillow).
+No SVG here loads a font. The wordmark is outlined to paths.
 
-| File                                    | Use                                                |
-| --------------------------------------- | -------------------------------------------------- |
-| `public/favicon.svg`                    | Browser tab icon, ink "S" and cobalt rule on paper |
-| `public/brand/mark.svg`                 | One colour, inherits `currentColor`                |
-| `public/brand/mark-color.svg`           | Ink "S" and cobalt rule, no background             |
-| `public/brand/mark-mono-black.svg`      | Single black                                       |
-| `public/brand/mark-mono-white.svg`      | Single white, for dark backgrounds                 |
-| `public/brand/logo-horizontal.svg`      | Mark and "StreamHire" name                         |
-| `public/brand/favicon-32.png`           | Fallback tab icon                                  |
-| `public/brand/apple-touch-icon-180.png` | Home-screen icon                                   |
-| `public/brand/avatar-512.png`           | Social avatar                                      |
+| File | Use |
+| --- | --- |
+| `public/favicon.svg` | Browser tab icon. The two bars on cream. |
+| `public/brand/mark.svg` | One colour. Inherits `currentColor`. |
+| `public/brand/mark-color.svg` | Ink bar and tomato bar, for cream and white. |
+| `public/brand/mark-mono-black.svg` | Single black. |
+| `public/brand/mark-mono-white.svg` | Single white. Use this on tomato and on dark. |
+| `public/brand/logo-horizontal.svg` | Mark plus the name "StreamHire". |
+| `public/brand/favicon-32.png` | Fallback tab icon. |
+| `public/brand/apple-touch-icon-180.png` | Home-screen icon. |
+| `public/brand/avatar-512.png` | Social avatar. |
 
 ## Colour
 
-| Name   | Token    | Hex       |
-| ------ | -------- | --------- |
-| Paper  | --bg     | `#F6F3EC` |
-| Ink    | --text   | `#1D1711` |
-| Cobalt | --accent | `#1659B5` |
+| Name | Hex |
+| --- | --- |
+| Cream | `#FBF5EC` |
+| Ink | `#241A14` |
+| Tomato | `#C8402A` |
 
 ## Rules
 
-- Clear space on every side is at least the height of the cobalt rule times two.
-- Smallest size: 16 px for the mark, 96 px wide for the horizontal logo.
-- The rule is always cobalt in the colour version and never wider than the "S".
-- Do not add a circle, a gradient, a shadow, or a second accent colour.
-- Do not set the name in another typeface or redraw it with live text.
+- Clear space on every side is at least the height of one bar.
+- Smallest size: 16 px for the mark. The horizontal logo needs about 140 px of width before the name is comfortable.
+- On cream or white, use the colour mark. On tomato or near-black, use the white mark. The tomato bar disappears on tomato, and the ink bar disappears on black.
+- Do not add a circle, a gradient, a shadow, a third bar, or a letter.
+- Do not put the S monogram back, in serif or in grotesk.
 
-Checked 2026-12-07 with the brand-logo-svg contact sheet: readable at 16 px, distinct on light, dark and cobalt backgrounds, and in grayscale. Nobody has checked for similar existing marks yet; search before launch.
+## Check
+
+2026-12-07, contact sheet in the browser, then the header on the live page. At 16 px the two bars still separate. The silhouette reads as one stepped shape. Grayscale stays distinct. On tomato and on black the colour mark fails, which is why the white mark exists. The header at 32 px sits in line with the word StreamHire. Nobody has checked this against existing trademarks.

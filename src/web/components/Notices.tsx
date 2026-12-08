@@ -1,22 +1,28 @@
-const MOCKED = ["Fiat cash-out", "Tax", "KYC", "Disputes"] as const;
+const NOT_IN_DEMO = [
+	"Cashing out to a bank",
+	"Tax forms",
+	"ID checks",
+	"Disputes",
+] as const;
 
 const REAL = [
-	"Testnet funding",
-	"Per-minute payments",
-	"Pause",
-	"Stop",
-	"Cap",
-	"Live receipt",
+	"Paying by the minute",
+	"Pausing and resuming",
+	"Stopping at any time",
+	"Your spending limit",
+	"A receipt for every minute",
 ] as const;
 
 export function TestnetBanner() {
 	return (
 		<div className="banner">
 			<p className="banner-full">
-				Testnet. Every payment here uses test CKB, which has no cash value.{" "}
+				This is a demo. It pays with free test money, so no real money moves.{" "}
 				<a href="#honesty">What's real</a>
 			</p>
-			<p className="banner-short">Testnet: test CKB only, no cash value.</p>
+			<p className="banner-short">
+				Demo with free test CKB. No real money moves.
+			</p>
 		</div>
 	);
 }
@@ -25,7 +31,7 @@ export function NotInThisDemo() {
 	return (
 		<section id="honesty" className="honesty">
 			<div>
-				<h2>What's real</h2>
+				<h2>What's real in this demo</h2>
 				<ul>
 					{REAL.map((item) => (
 						<li key={item}>{item}</li>
@@ -33,12 +39,10 @@ export function NotInThisDemo() {
 				</ul>
 			</div>
 			<div>
-				<h2>Not in this demo</h2>
+				<h2>Not part of this demo</h2>
 				<ul>
-					{MOCKED.map((item) => (
-						<li key={item}>
-							{item} <span className="mocked">Mocked</span>
-						</li>
+					{NOT_IN_DEMO.map((item) => (
+						<li key={item}>{item}</li>
 					))}
 				</ul>
 			</div>

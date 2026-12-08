@@ -1,10 +1,13 @@
-"""Outline the StreamHire mark and wordmark from Source Serif 4 into SVG and PNG.
+"""Build the StreamHire mark, wordmark and icon sizes.
 
 Run from the repository root:  python scripts/build_brand.py
 Needs fontTools, brotli and Pillow.
+
+The mark is two bars on a 64 grid. Every edge is a multiple of 4, so the
+shape stays readable when the favicon is 16 px. The upper bar is the call.
+The lower bar is the minute just paid, one step ahead.
 """
 
-import io
 import math
 from pathlib import Path
 
@@ -13,42 +16,28 @@ from fontTools.pens.svgPathPen import SVGPathPen
 from fontTools.pens.transformPen import TransformPen
 from fontTools.ttLib import TTFont
 from fontTools.varLib import instancer
-from PIL import Image, ImageDraw, ImageFont
+from PIL import Image, ImageDraw
 
 ROOT = Path(__file__).resolve().parent.parent
-SERIF = ROOT / "src/web/fonts/source-serif-4-latin.woff2"
+GROTESK = ROOT / "src/web/fonts/schibsted-grotesk-latin.woff2"
 OUT = ROOT / "public/brand"
 
+PAPER = "#FBF5EC"
+INK = "#241A14"
+TOMATO = "#C8402A"
+PAPER_RGB = (251, 245, 236)
+INK_RGB = (36, 26, 20)
+TOMATO_RGB = (200, 64, 42)
 
-def oklch_hex(l: float, c: float, h: float) -> str:
-    a = c * math.cos(math.radians(h))
-    b = c * math.sin(math.radians(h))
-    l_ = (l + 0.3963377774 * a + 0.2158037573 * b) ** 3
-    m_ = (l - 0.1055613458 * a - 0.0638541728 * b) ** 3
-    s_ = (l - 0.0894841775 * a - 1.2914855480 * b) ** 3
-    rgb = (
-        4.0767416621 * l_ - 3.3077115913 * m_ + 0.2309699292 * s_,
-        -1.2684380046 * l_ + 2.6097574011 * m_ - 0.3413193965 * s_,
-        -0.0041960863 * l_ - 0.7034186147 * m_ + 1.7076147010 * s_,
-    )
-
-    def encode(v: float) -> int:
-        v = min(max(v, 0.0), 1.0)
-        v = 12.92 * v if v <= 0.0031308 else 1.055 * v ** (1 / 2.4) - 0.055
-        return round(v * 255)
-
-    return "#" + "".join(f"{encode(v):02X}" for v in rgb)
+# x, y, width, height, corner radius
+CALL = (8, 12, 36, 16, 4)
+MINUTE = (20, 36, 36, 16, 4)
 
 
-PAPER = oklch_hex(0.965, 0.010, 85)
-INK = oklch_hex(0.210, 0.015, 65)
-COBALT = oklch_hex(0.480, 0.160, 258)
-
-
-def instance(opsz: float) -> TTFont:
-    font = TTFont(str(SERIF))
+def instance(weight: float) -> TTFont:
+    font = TTFont(str(GROTESK))
     font.flavor = None
-    return instancer.instantiateVariableFont(font, {"wght": 600, "opsz": opsz})
+    return instancer.instantiateVariableFont(font, {"wght": weight})
 
 
 def glyph_path(font: TTFont, char: str, scale: float, x: float, baseline: float):
@@ -65,21 +54,6 @@ def fmt(n: float) -> str:
     return f"{n:.2f}".rstrip("0").rstrip(".")
 
 
-def mark_geometry(font: TTFont, size: float = 64):
-    units = font["head"].unitsPerEm
-    _, (x0, y0, x1, y1), _ = glyph_path(font, "S", 1, 0, 0)
-    target_h = size * 0.62
-    scale = target_h / (y1 - y0)
-    width = (x1 - x0) * scale
-    x = (size - width) / 2 - x0 * scale
-    baseline = size * 0.12 + target_h + y0 * scale
-    path, _, _ = glyph_path(font, "S", scale, x, baseline)
-    rule_h = size * 0.08
-    rule_y = baseline - y0 * scale + size * 0.07
-    rule = (x + x0 * scale, rule_y, width, rule_h)
-    return path, rule, units
-
-
 def svg(view_w: float, view_h: float, title: str, body: str) -> str:
     return (
         f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {fmt(view_w)} {fmt(view_h)}" '
@@ -88,80 +62,88 @@ def svg(view_w: float, view_h: float, title: str, body: str) -> str:
     )
 
 
-def rect(r, fill: str) -> str:
-    x, y, w, h = r
-    return f'\t<rect x="{fmt(x)}" y="{fmt(y)}" width="{fmt(w)}" height="{fmt(h)}" fill="{fill}"/>\n'
+def bar(box, fill: str) -> str:
+    x, y, w, h, r = box
+    return (
+        f'\t<rect x="{fmt(x)}" y="{fmt(y)}" width="{fmt(w)}" height="{fmt(h)}" '
+        f'rx="{fmt(r)}" fill="{fill}"/>\n'
+    )
+
+
+def bars(ink: str, minute: str) -> str:
+    return bar(CALL, ink) + bar(MINUTE, minute)
+
+
+def wordmark_path(font: TTFont) -> tuple[str, float]:
+    """Outline StreamHire so the cap height sits with the two bars."""
+    _, (_, y0, _, y1), _ = glyph_path(font, "H", 1, 0, 0)
+    cap = 30
+    scale = cap / (y1 - y0)
+    # Bars run from y=12 to y=52. Centre the caps on that span.
+    baseline = 32 + (y1 - (y1 - y0) / 2) * scale
+    tracking = 0.98
+    x = 72
+    parts = []
+    for char in "StreamHire":
+        d, _, advance = glyph_path(font, char, scale, x, baseline)
+        parts.append(d)
+        x += advance * scale * tracking
+    return " ".join(parts), x
 
 
 def build() -> None:
     OUT.mkdir(parents=True, exist_ok=True)
-    display = instance(12)
-    path, rule, _ = mark_geometry(display)
-
-    mono = f'\t<path d="{path}" fill="currentColor"/>\n' + rect(rule, "currentColor")
+    mono = bars("currentColor", "currentColor")
     (OUT / "mark.svg").write_text(svg(64, 64, "StreamHire", mono), encoding="utf-8")
     (OUT / "mark-mono-black.svg").write_text(
-        svg(64, 64, "StreamHire", mono.replace("currentColor", "#000000")), encoding="utf-8"
+        svg(64, 64, "StreamHire", bars("#000000", "#000000")), encoding="utf-8"
     )
     (OUT / "mark-mono-white.svg").write_text(
-        svg(64, 64, "StreamHire", mono.replace("currentColor", "#FFFFFF")), encoding="utf-8"
+        svg(64, 64, "StreamHire", bars("#FFFFFF", "#FFFFFF")), encoding="utf-8"
     )
-
-    colour = f'\t<path d="{path}" fill="{INK}"/>\n' + rect(rule, COBALT)
-    favicon = rect((0, 0, 64, 64), PAPER) + colour
-    (ROOT / "public/favicon.svg").write_text(svg(64, 64, "StreamHire", favicon), encoding="utf-8")
+    colour = bars(INK, TOMATO)
     (OUT / "mark-color.svg").write_text(svg(64, 64, "StreamHire", colour), encoding="utf-8")
-
-    text = instance(24)
-    units = text["head"].unitsPerEm
-    cap = 40
-    scale = cap / units
-    x = rule[0] + rule[2] + 12
-    baseline = 47.0
-    parts = []
-    for char in "StreamHire":
-        d, _, advance = glyph_path(text, char, scale, x, baseline)
-        parts.append(d)
-        x += advance * scale
-    wordmark = " ".join(parts)
-    lockup = (
-        f'\t<path d="{path}" fill="{INK}"/>\n'
-        + rect(rule, COBALT)
-        + f'\t<path d="{wordmark}" fill="{INK}"/>\n'
+    (ROOT / "public/favicon.svg").write_text(
+        svg(64, 64, "StreamHire", bar((0, 0, 64, 64, 0), PAPER) + colour), encoding="utf-8"
     )
+
+    text = instance(700)
+    word, end = wordmark_path(text)
+    lockup = colour + f'\t<path d="{word}" fill="{INK}"/>\n'
     (OUT / "logo-horizontal.svg").write_text(
-        svg(math.ceil(x + 4), 64, "StreamHire", lockup), encoding="utf-8"
+        svg(math.ceil(end + 4), 64, "StreamHire", lockup), encoding="utf-8"
     )
 
-    ttf = io.BytesIO()
-    display.save(ttf)
-    for size, name in ((32, "favicon-32.png"), (180, "apple-touch-icon-180.png"), (512, "avatar-512.png")):
-        render_png(ttf.getvalue(), size, OUT / name)
-
-    print(f"paper {PAPER}  ink {INK}  cobalt {COBALT}")
+    render_png(32, OUT / "favicon-32.png", 0)
+    render_png(180, OUT / "apple-touch-icon-180.png", 0.14)
+    render_png(512, OUT / "avatar-512.png", 0.08)
+    print(f"paper {PAPER}  ink {INK}  tomato {TOMATO}")
 
 
-def render_png(font_bytes: bytes, size: int, target: Path) -> None:
+def render_png(size: int, target: Path, inset: float) -> None:
     scale = 4
     big = size * scale
-    image = Image.new("RGB", (big, big), PAPER)
+    image = Image.new("RGB", (big, big), PAPER_RGB)
     draw = ImageDraw.Draw(image)
-    font = ImageFont.truetype(io.BytesIO(font_bytes), int(big * 0.86))
-    x0, y0, x1, y1 = draw.textbbox((0, 0), "S", font=font, anchor="ls")
-    glyph_h = y1 - y0
-    factor = (big * 0.62) / glyph_h
-    font = ImageFont.truetype(io.BytesIO(font_bytes), int(big * 0.86 * factor))
-    x0, y0, x1, y1 = draw.textbbox((0, 0), "S", font=font, anchor="ls")
-    width = x1 - x0
-    left = (big - width) / 2 - x0
-    baseline = big * 0.12 - y0
-    draw.text((left, baseline), "S", font=font, fill=INK, anchor="ls")
-    rule_y = baseline + y1 + big * 0.07
-    draw.rectangle(
-        (left + x0, rule_y, left + x0 + width, rule_y + big * 0.08),
-        fill=COBALT,
-    )
-    image.resize((size, size), Image.LANCZOS).save(target)
+    unit = big / 64 * (1 - inset)
+    origin = (big - 64 * unit) / 2
+
+    def rounded(box, fill):
+        x, y, w, h, r = box
+        draw.rounded_rectangle(
+            (
+                origin + x * unit,
+                origin + y * unit,
+                origin + (x + w) * unit,
+                origin + (y + h) * unit,
+            ),
+            radius=r * unit,
+            fill=fill,
+        )
+
+    rounded(CALL, INK_RGB)
+    rounded(MINUTE, TOMATO_RGB)
+    image.resize((size, size), Image.Resampling.LANCZOS).save(target)
 
 
 if __name__ == "__main__":

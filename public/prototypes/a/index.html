@@ -1,0 +1,237 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#F6F3EC">
+  <title>StreamHire · Pay your expert by the minute</title>
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/src/web/fonts/source-serif-4-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/src/web/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="landing.css">
+</head>
+<body>
+
+  <div class="banner" role="note">
+    <div class="wrap">
+      <span class="long">This is a demo. Every payment uses free test CKB, so no real money moves.</span>
+      <span class="short">Demo with free test CKB. No real money moves.</span>
+      <a class="inline-link" href="#honesty">What's real</a>
+    </div>
+  </div>
+
+  <header class="masthead">
+    <div class="wrap">
+      <a class="brand" href="index.html" aria-label="StreamHire home">
+        <img src="/brand/mark-color.svg" alt="" width="32" height="32">
+        <span class="brand-word">StreamHire</span>
+        <span class="tag">Demo</span>
+      </a>
+      <a class="link" href="#setup">Set up a call</a>
+    </div>
+  </header>
+
+  <main>
+
+    <!-- Hero: the product itself -->
+    <section class="hero" aria-labelledby="hero-title">
+      <div class="wrap grid">
+        <div class="hero-copy">
+          <h1 id="hero-title">Pay your expert by the minute.</h1>
+          <p class="lede">Set a price per minute and the most you'll spend. Each minute is paid as it starts. If the call drops, you lose one minute at most.</p>
+          <div class="hero-links">
+            <a class="link" href="#setup">Set up a call</a>
+            <a class="link" href="live.html">See the full call screen</a>
+          </div>
+        </div>
+
+        <div class="hero-demo">
+          <figure class="callcard" aria-label="Preview of a live call">
+            <div class="callcard-top">
+              <span class="pill" data-card-pill data-state="live"><span class="dot" aria-hidden="true"></span><span class="bars" aria-hidden="true"><i></i><i></i></span><span data-pill-label>Live</span></span>
+              <span class="callcard-who">Call with Maya Okafor</span>
+              <span class="clock" data-card-clock aria-hidden="true">02:20</span>
+            </div>
+
+            <p class="kicker">Paid so far</p>
+            <div class="tally" data-card-tally>
+              <span class="sr-only" data-tally-sr>3.00&nbsp;CKB</span>
+              <span class="digits-wrap" aria-hidden="true">
+                <span class="digits">3.00</span>
+                <span class="settle-rule"></span>
+              </span>
+              <span class="unit" aria-hidden="true">CKB</span>
+            </div>
+
+            <p class="caption" data-card-caption>Minute 3 paid · 1.00&nbsp;CKB</p>
+
+            <ol class="mini-receipt" data-card-receipt aria-label="Last paid minutes"></ol>
+
+            <p class="callcard-foot">Either of you can stop at any time.</p>
+          </figure>
+          <p class="demo-caption">This preview uses pretend minutes. It pays one every 4 seconds.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- Setup -->
+    <section class="setup" id="setup" aria-labelledby="setup-title">
+      <div class="wrap grid">
+        <div class="setup-copy">
+          <h2 id="setup-title">Set up your call.</h2>
+          <p class="body-text">Choose a price per minute and how many minutes you'll pay for at most. You fund the session once. StreamHire pays your expert one minute at a time.</p>
+          <p class="body-text">Next, you send your expert an invite link. Payments start when you both have the page open and you press Start.</p>
+          <p class="ckb-note small muted">Prices are in CKB, the currency this demo pays in. Test CKB is free and has no cash value.</p>
+        </div>
+
+        <form class="setup-sheet" id="setup-form" action="live.html" method="get" novalidate aria-labelledby="sheet-title">
+          <h3 class="sheet-title" id="sheet-title">Your session</h3>
+
+          <div class="fields">
+            <div class="field" data-field="you">
+              <label for="you">Your name</label>
+              <div class="field-box">
+                <input id="you" name="you" type="text" autocomplete="name" value="Sam Rivera" aria-describedby="you-error">
+              </div>
+              <p class="field-error" id="you-error" role="alert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span></span></p>
+            </div>
+
+            <div class="field" data-field="expert">
+              <label for="expert">Your expert's name</label>
+              <div class="field-box">
+                <input id="expert" name="expert" type="text" autocomplete="off" value="Maya Okafor" aria-describedby="expert-error">
+              </div>
+              <p class="field-error" id="expert-error" role="alert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span></span></p>
+            </div>
+
+            <div class="field" data-field="rate">
+              <label for="rate">Price per minute</label>
+              <div class="field-box">
+                <input id="rate" name="rate" type="text" inputmode="decimal" autocomplete="off" value="1.00" aria-describedby="rate-help rate-error">
+                <span class="suffix">CKB per minute</span>
+              </div>
+              <p class="field-help" id="rate-help">At least 0.01&nbsp;CKB.</p>
+              <p class="field-error" id="rate-error" role="alert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span></span></p>
+            </div>
+
+            <div class="field" data-field="limit">
+              <label for="limit">Most you'll spend</label>
+              <div class="field-box">
+                <input id="limit" name="limit" type="text" inputmode="numeric" autocomplete="off" value="30" aria-describedby="limit-help limit-error">
+                <span class="suffix">minutes</span>
+              </div>
+              <p class="field-help" id="limit-help" data-limit-help>That's 30.00&nbsp;CKB at most.</p>
+              <p class="field-error" id="limit-error" role="alert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg><span></span></p>
+            </div>
+          </div>
+
+          <ul class="summary" aria-live="polite">
+            <li><span class="k">Price per minute</span><span class="v" data-sum-rate>1.00&nbsp;CKB</span></li>
+            <li><span class="k">Minute limit</span><span class="v" data-sum-limit>30 minutes</span></li>
+            <li><span class="k">Most you can lose if the call drops</span><span class="v" data-sum-risk>1.00&nbsp;CKB</span></li>
+            <li class="is-total"><span class="k">Total to fund</span><span class="v" data-sum-total>30.00&nbsp;CKB</span></li>
+          </ul>
+
+          <button class="btn btn-primary fund-btn" type="submit" data-fund>Fund session · 30.00&nbsp;CKB</button>
+          <p class="fund-note">You only pay for the minutes you use.</p>
+        </form>
+      </div>
+    </section>
+
+    <!-- How it works -->
+    <section class="how" aria-labelledby="how-title">
+      <div class="wrap">
+        <h2 id="how-title">How it works</h2>
+        <ol class="steps">
+          <li>
+            <span class="n" aria-hidden="true">1</span>
+            <p class="t"><strong>Set your price.</strong>Choose a price per minute and the most you'll spend. Then fund the session.</p>
+          </li>
+          <li>
+            <span class="n" aria-hidden="true">2</span>
+            <p class="t"><strong>Invite your expert.</strong>Send them the link. They open it next to your video call.</p>
+          </li>
+          <li>
+            <span class="n" aria-hidden="true">3</span>
+            <p class="t"><strong>Press Start.</strong>Each minute is paid as it starts. Pause or stop whenever you like.</p>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <!-- Why per minute: warm band -->
+    <section class="band" aria-labelledby="why-title">
+      <div class="wrap grid">
+        <div class="why-head">
+          <h2 id="why-title">Paying by the minute protects you both.</h2>
+          <p class="body-text">Nobody has to trust the other side for the whole call. Only one minute is ever on the line.</p>
+        </div>
+        <ul class="why-list">
+          <li>
+            <span class="fig">1 minute</span>
+            <p class="t"><strong>The most you can lose.</strong><span>If the call drops, only the minute in progress was paid.</span></p>
+          </li>
+          <li>
+            <span class="fig num">0.00&nbsp;CKB</span>
+            <p class="t"><strong>For time you didn't use.</strong><span>Stop early, and nothing more is sent.</span></p>
+          </li>
+          <li>
+            <span class="fig">Every minute</span>
+            <p class="t"><strong>Your expert is paid as they go.</strong><span>They don't wait for an invoice at the end.</span></p>
+          </li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- Honesty note -->
+    <section id="honesty" aria-labelledby="honest-title">
+      <div class="wrap grid">
+        <div class="honest-head">
+          <h2 id="honest-title">What's real in this demo</h2>
+          <p class="body-text">StreamHire is a hackathon demo. You can try the whole call with free test CKB. A few things a full product needs are not built yet.</p>
+        </div>
+        <div class="honest-lists">
+          <div>
+            <h3>Works for real</h3>
+            <ul>
+              <li class="yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Paying by the minute</li>
+              <li class="yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Pausing and resuming</li>
+              <li class="yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Stopping at any time</li>
+              <li class="yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>Your spending limit</li>
+              <li class="yes"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>A receipt for every minute</li>
+            </ul>
+          </div>
+          <div>
+            <h3>Not part of this demo</h3>
+            <ul>
+              <li class="no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>Cashing out to a bank</li>
+              <li class="no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>Tax forms</li>
+              <li class="no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>ID checks</li>
+              <li class="no"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>Disputes</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="footer">
+    <div class="wrap">
+      <a class="brand" href="index.html" aria-label="StreamHire home">
+        <img src="/brand/mark-color.svg" alt="" width="32" height="32">
+        <span class="brand-word">StreamHire</span>
+      </a>
+      <p>A hackathon demo. Payments use free test CKB. No real money moves.</p>
+      <div class="footer-links">
+        <a class="link" href="#setup">Set up a call</a>
+        <a class="link" href="#honesty">What's real</a>
+      </div>
+    </div>
+  </footer>
+
+  <script src="proto.js"></script>
+  <script src="landing.js"></script>
+</body>
+</html>

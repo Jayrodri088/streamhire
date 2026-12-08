@@ -68,7 +68,7 @@ export function Room({
 						<dd>{rate} (one minute)</dd>
 					</div>
 					<div>
-						<dt>{isClient ? "Freelancer" : "Client"}</dt>
+						<dt>{isClient ? "Your expert" : "Client"}</dt>
 						<dd className="presence">
 							<span
 								className={otherPresent ? "dot present" : "dot"}
@@ -165,7 +165,7 @@ function InviteLink({ id }: { id: string }) {
 		return null;
 	}
 	const link = `${window.location.origin}/s/${id}#k=${encodeURIComponent(invite)}`;
-	return <CopyField label="Freelancer's link" value={link} />;
+	return <CopyField label="Your expert's link" value={link} />;
 }
 
 function ckb(shannons: string): string {

@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Live call · StreamHire</title>
+  <meta name="theme-color" content="#fbf5ec">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="/src/web/fonts/schibsted-grotesk-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="live.css">
+</head>
+<body class="live-page">
+
+  <div class="banner" role="note">
+    <div class="wrap">
+      <span>This is a demo. It pays with free test money, so no real money moves.</span>
+      <a href="index.html#real">What's real</a>
+    </div>
+  </div>
+
+  <header class="top wrap">
+    <a class="brand" href="index.html">
+      <img src="/brand/mark-color.svg" alt="" width="30" height="30">
+      <span>StreamHire</span>
+    </a>
+    <div class="top-session">
+      <span class="pill" id="pill" data-state="live"><span class="dot" aria-hidden="true"></span><span id="pill-text">Live</span></span>
+      <span class="top-clock num" id="clock" aria-hidden="true">02:20</span>
+    </div>
+  </header>
+
+  <main class="live wrap">
+    <section class="amount-card" aria-labelledby="call-title">
+      <div class="who">
+        <span class="avatar" id="initials" aria-hidden="true">MR</span>
+        <div class="who-text">
+          <h1 class="who-name" id="call-title">Call with <span id="expert-name">Maya Reyes</span></h1>
+          <p class="who-terms"><span class="num" id="rate-text">1.00&nbsp;CKB</span> per minute · limit <span class="num" id="limit-text">30</span> minutes</p>
+        </div>
+      </div>
+
+      <div class="amount-block">
+        <p class="kicker">Paid so far</p>
+        <p class="amount amount-live" id="amount" role="img" aria-label="3.00 CKB">
+          <span class="amount-numwrap"><span class="amount-num" aria-hidden="true"></span><span class="amount-sig" aria-hidden="true"></span></span>&nbsp;<span class="amount-unit" aria-hidden="true">CKB</span>
+        </p>
+        <p class="status" id="status" data-kind="paid" role="status">
+          <span class="status-icon" aria-hidden="true"></span>
+          <span class="status-text" id="status-text">Minute 3 paid</span>
+          <span class="sr-only" id="status-sr"></span>
+        </p>
+      </div>
+
+      <div class="usage">
+        <div class="usage-line">
+          <span><span class="num" id="used">3</span> of <span class="num" id="limit-used">30</span> minutes paid</span>
+          <span class="usage-left"><span class="num" id="left">27</span> left</span>
+        </div>
+        <div class="usage-bar" aria-hidden="true"><span id="usage-fill" style="width:10%"></span></div>
+      </div>
+
+      <div class="actions" id="actions">
+        <p class="reassure" id="reassure">You've paid <span class="num">3.00&nbsp;CKB</span>. Nothing more is sent after you stop.</p>
+        <div class="action-row" id="action-row">
+          <button class="btn btn-secondary" type="button" id="pause-btn"><span class="pause-glyph" aria-hidden="true"></span><span>Pause</span></button>
+          <button class="btn btn-primary" type="button" id="stop-btn"><span class="stop-glyph" aria-hidden="true"></span><span>Stop session</span></button>
+        </div>
+      </div>
+    </section>
+
+    <aside class="receipt-card" aria-labelledby="receipt-title">
+      <header class="receipt-head">
+        <h2 id="receipt-title">Receipt</h2>
+        <span class="receipt-count"><span class="num" id="receipt-count">3</span> minutes paid</span>
+      </header>
+      <ol class="receipt-list" id="receipt"></ol>
+      <p class="receipt-empty" id="receipt-empty" hidden>No minutes paid yet. Minute 1 is paid when the call starts.</p>
+      <div class="receipt-total">
+        <span>Total paid</span>
+        <span class="num" id="total">3.00&nbsp;CKB</span>
+      </div>
+    </aside>
+
+    <div class="notes">
+      <p class="note"><strong>Your expert's view.</strong> <span id="expert-first">Maya</span> sees the same call, with “Earned so far” in place of “Paid so far”, and the same receipt.</p>
+      <p class="note note-muted">Prototype with sample data. One minute is paid every 4 seconds.</p>
+    </div>
+  </main>
+
+  <script src="shared.js"></script>
+  <script src="live.js"></script>
+</body>
+</html>

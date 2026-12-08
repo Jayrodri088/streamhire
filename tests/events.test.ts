@@ -154,7 +154,7 @@ describe("buildSnapshot", () => {
 		expect(snapshot.lastError).toEqual({
 			code: "node_unreachable",
 			message:
-				"Can't reach the payment node. Nothing was charged for this minute.",
+				"Can't reach the payment service. Nothing was sent for this minute.",
 		});
 		expect(snapshot.presence).toEqual({ client: true, freelancer: false });
 		expect(snapshot.funding.explorerUrl).toBe(

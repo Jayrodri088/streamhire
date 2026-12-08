@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
-import type { SessionSnapshot } from "../shared/types.ts";
 import { useSessionStream } from "./api.ts";
 import { NotInThisDemo, TestnetBanner } from "./components/Notices.tsx";
+import { Live } from "./screens/Live.tsx";
 import { Room } from "./screens/Room.tsx";
 import { Setup } from "./screens/Setup.tsx";
 
@@ -34,15 +34,15 @@ export function App() {
 			<TestnetBanner />
 			<header className="masthead">
 				<a className="wordmark" href="/">
-					<img src="/brand/mark-color.svg" alt="" width="28" height="28" />
+					<img src="/brand/mark-color.svg" alt="" width="32" height="32" />
 					StreamHire
 				</a>
-				<span className="testnet-tag">Testnet</span>
+				<span className="testnet-tag">Demo</span>
 			</header>
 			{content}
 			<NotInThisDemo />
 			<p className="site-footer">
-				Runs on Fiber Network, CKB testnet. No real money moves.
+				A hackathon demo. Free test CKB only. No real money moves.
 			</p>
 		</>
 	);
@@ -68,7 +68,7 @@ function Session({ id }: { id: string }) {
 	if (snapshot.state === "waiting") {
 		return <Room snapshot={snapshot} token={token} />;
 	}
-	return <Live snapshot={snapshot} />;
+	return <Live snapshot={snapshot} token={token} />;
 }
 
 function useSessionToken(id: string): string | null {
@@ -90,21 +90,6 @@ function useSessionToken(id: string): string | null {
 	}, []);
 
 	return token;
-}
-
-function Live({ snapshot }: { snapshot: SessionSnapshot }) {
-	return (
-		<main className="room">
-			<section className="state-block" aria-live="polite">
-				<h1>
-					{snapshot.state === "ended" ? "Session ended" : "Call in progress"}
-				</h1>
-				<p className="detail">
-					{snapshot.settledMinutes} of {snapshot.capMinutes} minutes settled.
-				</p>
-			</section>
-		</main>
-	);
 }
 
 function readRoute():

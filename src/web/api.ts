@@ -22,13 +22,17 @@ export class ApiError extends Error {
 
 const MESSAGES: Record<string, string> = {
 	insufficient_balance:
-		"This session is larger than the available channel balance. Lower the rate or cap.",
+		"There isn't enough test CKB for a session this long. Lower the price or the minute limit.",
 	node_unreachable:
-		"Can't reach the payment node. Nothing was charged for this minute.",
-	no_route: "The freelancer's payment node isn't reachable right now.",
-	peer_offline: "The freelancer's payment node isn't reachable right now.",
-	timeout: "That payment didn't go through. You can resume to try again.",
-	unknown: "That payment didn't go through. You can resume to try again.",
+		"Can't reach the payment service. Nothing was sent for this minute.",
+	no_route:
+		"Your expert isn't reachable right now, so this minute wasn't sent.",
+	peer_offline:
+		"Your expert isn't reachable right now, so this minute wasn't sent.",
+	timeout:
+		"That payment didn't go through. Nothing extra was sent. You can resume to try again.",
+	unknown:
+		"That payment didn't go through. Nothing extra was sent. You can resume to try again.",
 };
 
 export function messageFor(code: string): string {
