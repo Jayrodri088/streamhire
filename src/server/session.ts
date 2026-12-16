@@ -16,6 +16,8 @@ export interface SessionCore {
 	inFlight: { minute: number; attempt: number } | null;
 }
 
+export type PresenceMode = "page" | "app";
+
 export type Presence = { client: boolean; freelancer: boolean };
 
 export type Command = { type: "start" | "pause" | "resume" | "stop"; by: Role };

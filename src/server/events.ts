@@ -41,6 +41,31 @@ export class PresenceRegistry {
 	}
 }
 
+const IDLE_AFTER_MS = 90_000;
+
+export class ActivityRegistry {
+	private readonly last = new Map<string, { state: "active" | "idle"; at: number }>();
+
+	report(id: string, state: "active" | "idle", nowMs: number): void {
+		this.last.set(id, { state, at: nowMs });
+	}
+
+	hasSignal(id: string): boolean {
+		return this.last.has(id);
+	}
+
+	isIdle(id: string, nowMs: number): boolean {
+		const row = this.last.get(id);
+		if (!row) {
+			return false;
+		}
+		if (row.state === "idle") {
+			return true;
+		}
+		return nowMs - row.at >= IDLE_AFTER_MS;
+	}
+}
+
 export class SseHub {
 	private readonly clients: { id: string; role: Role; res: SseClient }[] = [];
 	private readonly timer: ReturnType<typeof setInterval>;

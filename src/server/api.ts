@@ -7,9 +7,9 @@ import express, {
 import { parseCkb } from "../shared/money.ts";
 import type { Role } from "../shared/types.ts";
 import type { StreamHireDb } from "./db.ts";
-import type { PresenceRegistry, SseHub } from "./events.ts";
+import type { ActivityRegistry, PresenceRegistry, SseHub } from "./events.ts";
 import type { ChannelSummary } from "./fiber.ts";
-import { applyCommand, type Command } from "./session.ts";
+import { applyCommand, type Command, type Presence } from "./session.ts";
 import { buildSnapshot } from "./snapshot.ts";
 
 const MIN_RATE = 1_000_000n;
@@ -18,6 +18,7 @@ const MAX_RATE = 10_000_000_000n;
 export interface AppDeps {
 	db: StreamHireDb;
 	presence: PresenceRegistry;
+	activity: ActivityRegistry;
 	hub: SseHub;
 	channel: () => ChannelSummary;
 	explorerTxUrl: string;
@@ -118,6 +119,33 @@ export function createApp(deps: AppDeps): express.Express {
 	});
 
 	app.post(
+		"/api/sessions/:id/activity",
+		asyncRoute(async (req, res) => {
+			const found = authorize(
+				deps.db,
+				routeParam(req.params.id),
+				headerToken(req),
+			);
+			if (!found) {
+				res.status(404).json({ code: "not_found" });
+				return;
+			}
+			if (found.role !== "freelancer") {
+				res.status(403).json({ code: "forbidden" });
+				return;
+			}
+			const state = readActivity(req.body);
+			if (!state) {
+				res.status(400).json({ code: "invalid_request" });
+				return;
+			}
+			deps.activity.report(found.row.id, state, deps.now?.() ?? Date.now());
+			publish(deps, found.row.id);
+			res.status(204).end();
+		}),
+	);
+
+	app.post(
 		"/api/sessions/:id/:action",
 		asyncRoute(async (req, res) => {
 			const action = commandType(routeParam(req.params.action));
@@ -138,14 +166,7 @@ export function createApp(deps: AppDeps): express.Express {
 			const result = applyCommand(
 				found.row.core,
 				{ type: action, by: found.role },
-				{
-					client: deps.presence.isPresent(found.row.id, "client", nowMs),
-					freelancer: deps.presence.isPresent(
-						found.row.id,
-						"freelancer",
-						nowMs,
-					),
-				},
+				seen(deps, found.row.id, nowMs),
 			);
 			if (!result.ok) {
 				res.status(409).json({ code: result.code });
@@ -197,11 +218,38 @@ function snapshot(deps: AppDeps, id: string, role: Role) {
 		deps.db,
 		id,
 		role,
-		deps.presence,
+		presenceView(deps),
 		deps.channel(),
 		deps.explorerTxUrl,
 		deps.now?.() ?? Date.now(),
 	);
+}
+
+function seen(deps: AppDeps, id: string, nowMs: number): Presence {
+	const client = deps.presence.isPresent(id, "client", nowMs);
+	const freelancer = deps.activity.hasSignal(id)
+		? !deps.activity.isIdle(id, nowMs)
+		: deps.presence.isPresent(id, "freelancer", nowMs);
+	return { client, freelancer };
+}
+
+function presenceView(deps: AppDeps): {
+	isPresent(id: string, role: Role, nowMs: number): boolean;
+} {
+	return {
+		isPresent: (id, role, nowMs) => seen(deps, id, nowMs)[role],
+	};
+}
+
+function readActivity(body: unknown): "active" | "idle" | null {
+	if (!body || typeof body !== "object") {
+		return null;
+	}
+	const state = (body as { state?: unknown }).state;
+	if (state === "active" || state === "idle") {
+		return state;
+	}
+	return null;
 }
 
 function publish(deps: AppDeps, id: string): void {

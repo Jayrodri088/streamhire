@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { openDb } from "../src/server/db.ts";
 import {
+	ActivityRegistry,
 	PresenceRegistry,
 	type SseClient,
 	SseHub,
@@ -54,6 +55,19 @@ describe("PresenceRegistry", () => {
 		presence.connect("s1", "freelancer");
 		presence.disconnect("s1", "freelancer", 5_000);
 		expect(presence.isPresent("s1", "freelancer", 90_000)).toBe(true);
+	});
+});
+
+describe("ActivityRegistry", () => {
+	it("stays active for 90 seconds after an active report and goes idle on an idle report", () => {
+		const activity = new ActivityRegistry();
+		expect(activity.hasSignal("s1")).toBe(false);
+		activity.report("s1", "active", 1_000);
+		expect(activity.hasSignal("s1")).toBe(true);
+		expect(activity.isIdle("s1", 90_999)).toBe(false);
+		expect(activity.isIdle("s1", 91_000)).toBe(true);
+		activity.report("s1", "idle", 2_000);
+		expect(activity.isIdle("s1", 2_000)).toBe(true);
 	});
 });
 

@@ -3,7 +3,7 @@ import path from "node:path";
 import { createApp } from "./api.ts";
 import { loadConfig } from "./config.ts";
 import { openDb } from "./db.ts";
-import { PresenceRegistry, SseHub } from "./events.ts";
+import { ActivityRegistry, PresenceRegistry, SseHub } from "./events.ts";
 import { type ChannelSummary, createFiberAdapter } from "./fiber.ts";
 import { Scheduler } from "./scheduler.ts";
 import { buildSnapshot } from "./snapshot.ts";
@@ -21,6 +21,7 @@ const db = openDb(config.dbPath);
 const payer = createFiberAdapter({ rpcUrl: config.payerRpcUrl });
 const payee = createFiberAdapter({ rpcUrl: config.payeeRpcUrl });
 const presence = new PresenceRegistry();
+const activity = new ActivityRegistry();
 const hub = new SseHub(presence);
 
 let channel = EMPTY_CHANNEL;
@@ -32,7 +33,14 @@ function publish(id: string): void {
 				db,
 				id,
 				role,
-				presence,
+				{
+					isPresent: (sessionId, sessionRole, nowMs) => {
+						if (sessionRole === "freelancer" && activity.hasSignal(sessionId)) {
+							return !activity.isIdle(sessionId, nowMs);
+						}
+						return presence.isPresent(sessionId, sessionRole, nowMs);
+					},
+				},
 				channel,
 				config.explorerTxUrl,
 				Date.now(),
@@ -76,6 +84,7 @@ const scheduler = new Scheduler({
 	payeePubkey: payeeInfo.pubkey,
 	maxFeeShannons: config.maxFeeShannons,
 	presence,
+	activity,
 	onChange: publish,
 });
 scheduler.start();
@@ -92,6 +101,7 @@ const indexHtml = path.join(webRoot, "index.html");
 const app = createApp({
 	db,
 	presence,
+	activity,
 	hub,
 	channel: () => channel,
 	explorerTxUrl: config.explorerTxUrl,

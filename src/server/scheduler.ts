@@ -1,5 +1,6 @@
 import type { Role } from "../shared/types.ts";
 import type { StreamHireDb } from "./db.ts";
+import type { ActivityRegistry } from "./events.ts";
 import {
 	type FiberAdapter,
 	type FiberPaymentStatus,
@@ -22,6 +23,7 @@ export class Scheduler {
 			payeePubkey: string;
 			maxFeeShannons: bigint;
 			presence: { isPresent(id: string, role: Role, nowMs: number): boolean };
+			activity?: ActivityRegistry;
 			onChange(id: string): void;
 			now?: () => number;
 		},
@@ -52,17 +54,49 @@ export class Scheduler {
 		const touched = new Set<string>();
 		try {
 			const nowMs = this.now();
-			for (const session of this.deps.db.listSessionsInStates(["live"])) {
+			for (const session of this.deps.db.listSessionsInStates([
+				"live",
+				"paused",
+			])) {
+				const idlePause =
+					session.core.state === "paused" &&
+					session.core.pauseReason === "freelancer_idle";
+				if (session.core.state === "paused" && !idlePause) {
+					continue;
+				}
 				const previous = this.lastTickAt.get(session.id);
 				const elapsed = previous === undefined ? 0 : nowMs - previous;
 				this.lastTickAt.set(session.id, nowMs);
-				const result = tick(session.core, elapsed, {
-					client: this.deps.presence.isPresent(session.id, "client", nowMs),
-					freelancer: this.deps.presence.isPresent(
-						session.id,
-						"freelancer",
-						nowMs,
-					),
+				const signaled = this.deps.activity?.hasSignal(session.id) ?? false;
+				const idle =
+					signaled && (this.deps.activity?.isIdle(session.id, nowMs) ?? false);
+				const clientHere = this.deps.presence.isPresent(
+					session.id,
+					"client",
+					nowMs,
+				);
+				const freelancerHere = signaled
+					? !idle
+					: this.deps.presence.isPresent(session.id, "freelancer", nowMs);
+				if (session.core.state === "live" && idle) {
+					this.deps.db.saveCore(session.id, {
+						...session.core,
+						state: "paused",
+						pauseReason: "freelancer_idle",
+					});
+					touched.add(session.id);
+					continue;
+				}
+				let core = session.core;
+				if (idlePause) {
+					if (idle || !clientHere) {
+						continue;
+					}
+					core = { ...core, state: "live", pauseReason: null };
+				}
+				const result = tick(core, elapsed, {
+					client: clientHere,
+					freelancer: freelancerHere,
 				});
 				this.deps.db.saveCore(session.id, result.next);
 				touched.add(session.id);

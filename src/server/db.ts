@@ -3,13 +3,14 @@ import fs from "node:fs";
 import path from "node:path";
 import Database from "better-sqlite3";
 import type { Role, SessionState } from "../shared/types.ts";
-import type { SessionCore } from "./session.ts";
+import type { PresenceMode, SessionCore } from "./session.ts";
 
 export interface CreateSessionInput {
 	clientName: string;
 	freelancerName: string;
 	rateShannons: bigint;
 	capMinutes: number;
+	presenceMode?: PresenceMode;
 }
 
 export interface SessionRecord {
@@ -17,6 +18,7 @@ export interface SessionRecord {
 	clientName: string;
 	freelancerName: string;
 	rateShannons: bigint;
+	presenceMode: PresenceMode;
 	core: SessionCore;
 	createdAt: string;
 	updatedAt: string;
@@ -54,6 +56,7 @@ interface SessionSql {
 	failed_attempts: number;
 	in_flight_minute: number | null;
 	in_flight_attempt: number | null;
+	presence_mode: PresenceMode;
 	created_at: string;
 	updated_at: string;
 }
@@ -142,6 +145,7 @@ export function openDb(dbPath: string): StreamHireDb {
 			failed_attempts INTEGER NOT NULL,
 			in_flight_minute INTEGER,
 			in_flight_attempt INTEGER,
+			presence_mode TEXT NOT NULL DEFAULT 'page',
 			created_at TEXT NOT NULL,
 			updated_at TEXT NOT NULL
 		);
@@ -161,6 +165,16 @@ export function openDb(dbPath: string): StreamHireDb {
 			updated_at TEXT NOT NULL,
 			settled_at TEXT
 		);
+	`);
+	const columns = db.prepare("PRAGMA table_info(sessions)").all() as {
+		name: string;
+	}[];
+	if (!columns.some((column) => column.name === "presence_mode")) {
+		db.exec(
+			"ALTER TABLE sessions ADD COLUMN presence_mode TEXT NOT NULL DEFAULT 'page'",
+		);
+	}
+	db.exec(`
 		CREATE UNIQUE INDEX IF NOT EXISTS one_live_attempt
 			ON payments(session_id, minute_index)
 			WHERE state != 'failed';
@@ -171,12 +185,12 @@ export function openDb(dbPath: string): StreamHireDb {
 			id, client_name, freelancer_name, rate_shannons, cap_minutes,
 			client_token_hash, freelancer_token_hash, state, pause_reason, end_reason,
 			active_ms, settled_minutes, failed_attempts, in_flight_minute, in_flight_attempt,
-			created_at, updated_at
+			presence_mode, created_at, updated_at
 		) VALUES (
 			@id, @client_name, @freelancer_name, @rate_shannons, @cap_minutes,
 			@client_token_hash, @freelancer_token_hash, 'waiting', NULL, NULL,
 			0, 0, 0, NULL, NULL,
-			@created_at, @updated_at
+			@presence_mode, @created_at, @updated_at
 		)
 	`);
 	const selectSession = db.prepare("SELECT * FROM sessions WHERE id = ?");
@@ -219,6 +233,7 @@ export function openDb(dbPath: string): StreamHireDb {
 				cap_minutes: input.capMinutes,
 				client_token_hash: sha256(clientToken),
 				freelancer_token_hash: sha256(freelancerToken),
+				presence_mode: input.presenceMode ?? "page",
 				created_at: now,
 				updated_at: now,
 			});
@@ -457,6 +472,7 @@ function toRecord(row: SessionSql): SessionRecord {
 		clientName: row.client_name,
 		freelancerName: row.freelancer_name,
 		rateShannons: BigInt(row.rate_shannons),
+		presenceMode: row.presence_mode === "app" ? "app" : "page",
 		core: toCore(row),
 		createdAt: row.created_at,
 		updatedAt: row.updated_at,

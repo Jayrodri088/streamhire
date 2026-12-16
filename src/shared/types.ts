@@ -7,7 +7,8 @@ export type PauseReason =
 	| "freelancer"
 	| "payment_failed"
 	| "client_offline"
-	| "freelancer_offline";
+	| "freelancer_offline"
+	| "freelancer_idle";
 
 export type EndReason = "client_stopped" | "freelancer_stopped" | "cap_reached";
 

@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { openDb, type StreamHireDb } from "../src/server/db.ts";
+import { ActivityRegistry } from "../src/server/events.ts";
 import type { FiberAdapter, FiberPaymentStatus } from "../src/server/fiber.ts";
 import { Scheduler } from "../src/server/scheduler.ts";
 
@@ -96,6 +97,69 @@ describe("Scheduler", () => {
 		}
 		expect(sends).toBe(1);
 		expect(db.listPending()).toHaveLength(1);
+		db.close();
+	});
+
+	it("freezes the prepaid minute when the professional is idle and resumes the remainder", async () => {
+		const db = openDb(":memory:");
+		const created = db.createSession({
+			clientName: "Ada",
+			freelancerName: "Grace",
+			rateShannons: 1_000_000n,
+			capMinutes: 30,
+		});
+		const core = db.loadCore(created.id);
+		if (!core) {
+			throw new Error("missing session");
+		}
+		db.saveCore(created.id, {
+			...core,
+			state: "live",
+			settledMinutes: 1,
+			activeMs: 20_000,
+		});
+		const activity = new ActivityRegistry();
+		activity.report(created.id, "idle", 0);
+		let now = 1_000;
+		let sends = 0;
+		const scheduler = new Scheduler({
+			db,
+			payer: adapter(
+				async () => {
+					sends += 1;
+					return { paymentHash: "0xabc", status: "Success", feeShannons: 0n };
+				},
+				async () => {
+					throw new Error("unused");
+				},
+			),
+			payeePubkey: "0350",
+			maxFeeShannons: 1_000_000n,
+			presence: { isPresent: () => true },
+			activity,
+			now: () => now,
+			onChange: () => undefined,
+		});
+		await scheduler.tickOnce();
+		now = 50_000;
+		await scheduler.tickOnce();
+		expect(sends).toBe(0);
+		expect(db.loadCore(created.id)?.state).toBe("paused");
+		expect(db.loadCore(created.id)?.pauseReason).toBe("freelancer_idle");
+		expect(db.loadCore(created.id)?.activeMs).toBe(20_000);
+		activity.report(created.id, "active", now);
+		now = 51_000;
+		await scheduler.tickOnce();
+		expect(sends).toBe(0);
+		expect(db.loadCore(created.id)?.state).toBe("live");
+		expect(db.loadCore(created.id)?.activeMs).toBe(21_000);
+		for (let step = 0; step < 8; step += 1) {
+			now += 5_000;
+			activity.report(created.id, "active", now);
+			await scheduler.tickOnce();
+		}
+		expect(sends).toBe(1);
+		expect(db.loadCore(created.id)?.settledMinutes).toBe(2);
 		db.close();
 	});
 

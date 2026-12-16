@@ -3,7 +3,11 @@ import { afterEach, describe, expect, it } from "vitest";
 import { type AppDeps, createApp } from "../src/server/api.ts";
 import { loadConfig } from "../src/server/config.ts";
 import { openDb, type StreamHireDb } from "../src/server/db.ts";
-import { PresenceRegistry, SseHub } from "../src/server/events.ts";
+import {
+	ActivityRegistry,
+	PresenceRegistry,
+	SseHub,
+} from "../src/server/events.ts";
 import type { ChannelSummary } from "../src/server/fiber.ts";
 
 const funded: ChannelSummary = {
@@ -152,6 +156,64 @@ describe("createApp", () => {
 		await clientReader?.cancel();
 	});
 
+	it("accepts activity from the professional and refuses the client", async () => {
+		let now = 10_000;
+		const started = await start(funded, () => now);
+		const created = await postSession(started.url);
+		const body = (await created.json()) as {
+			sessionId: string;
+			clientToken: string;
+			freelancerToken: string;
+		};
+		const clientBeat = await activity(
+			started.url,
+			body.sessionId,
+			body.clientToken,
+			"idle",
+		);
+		expect(clientBeat.status).toBe(403);
+		const bad = await fetch(
+			`${started.url}/api/sessions/${body.sessionId}/activity`,
+			{
+				method: "POST",
+				headers: {
+					"Content-Type": "application/json",
+					"X-Session-Token": body.freelancerToken,
+				},
+				body: JSON.stringify({ state: "away" }),
+			},
+		);
+		expect(bad.status).toBe(400);
+		const idle = await activity(
+			started.url,
+			body.sessionId,
+			body.freelancerToken,
+			"idle",
+		);
+		expect(idle.status).toBe(204);
+		const snapshot = await fetch(
+			`${started.url}/api/sessions/${body.sessionId}`,
+			{ headers: { "X-Session-Token": body.clientToken } },
+		);
+		expect(await snapshot.json()).toMatchObject({
+			presence: { freelancer: false },
+		});
+		now = 10_000;
+		const back = await activity(
+			started.url,
+			body.sessionId,
+			body.freelancerToken,
+			"active",
+		);
+		expect(back.status).toBe(204);
+		const fresh = await fetch(`${started.url}/api/sessions/${body.sessionId}`, {
+			headers: { "X-Session-Token": body.clientToken },
+		});
+		expect(await fresh.json()).toMatchObject({
+			presence: { freelancer: true },
+		});
+	});
+
 	it("refuses a session that does not fit the remaining balance", async () => {
 		const started = await start({
 			...funded,
@@ -162,14 +224,17 @@ describe("createApp", () => {
 		expect(await response.json()).toEqual({ code: "insufficient_balance" });
 	});
 
-	async function start(channel: ChannelSummary = funded) {
+	async function start(channel: ChannelSummary = funded, now?: () => number) {
 		const db = openDb(":memory:");
 		const presence = new PresenceRegistry();
+		const activityReg = new ActivityRegistry();
 		const hub = new SseHub(presence);
 		const deps: AppDeps = {
 			db,
 			presence,
+			activity: activityReg,
 			hub,
+			now,
 			channel: () => channel,
 			explorerTxUrl: "https://testnet.explorer.nervos.org/transaction/",
 			maxFeeShannons: 1_000_000n,
@@ -208,6 +273,22 @@ async function postSession(url: string): Promise<Response> {
 			rateCkb: "0.01",
 			capMinutes: 2,
 		}),
+	});
+}
+
+async function activity(
+	url: string,
+	sessionId: string,
+	token: string,
+	state: "active" | "idle",
+): Promise<Response> {
+	return fetch(`${url}/api/sessions/${sessionId}/activity`, {
+		method: "POST",
+		headers: {
+			"Content-Type": "application/json",
+			"X-Session-Token": token,
+		},
+		body: JSON.stringify({ state }),
 	});
 }
 

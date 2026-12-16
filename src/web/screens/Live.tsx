@@ -284,6 +284,11 @@ function caption(snapshot: SessionSnapshot, client: boolean): string {
 		return `Paying for minute ${snapshot.settling.minute}…`;
 	}
 	if (snapshot.state === "paused") {
+		if (snapshot.pauseReason === "freelancer_idle") {
+			return client
+				? `Paused. ${snapshot.freelancerName} looks inactive. The clock resumes when they are back.`
+				: "Paused. You look inactive. The clock resumes when you are back.";
+		}
 		return snapshot.settledMinutes > 0
 			? `Paused. Minute ${snapshot.settledMinutes} is paid. Nothing more is sent while paused.`
 			: "Paused. Nothing is sent while paused.";
